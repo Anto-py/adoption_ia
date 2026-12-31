@@ -34,6 +34,23 @@ const AdoptionChart = (() => {
     return MARGIN.top + PLOT_H - (percent / MAX_Y) * PLOT_H;
   }
 
+  // Tronque la courbe au premier franchissement du seuil (interpolation linéaire).
+  // Les points au-delà du seuil sont ignorés à l'affichage ; les données brutes restent dans data.js.
+  function getCrossedPoints(points, threshold) {
+    for (let i = 0; i < points.length; i++) {
+      if (points[i].adoption >= threshold) {
+        if (i === 0) return [points[0]];
+        const prev = points[i - 1];
+        const curr = points[i];
+        if (curr.adoption === threshold) return points.slice(0, i + 1);
+        const ratio = (threshold - prev.adoption) / (curr.adoption - prev.adoption);
+        const crossOffset = prev.year_offset + ratio * (curr.year_offset - prev.year_offset);
+        return points.slice(0, i).concat([{ year_offset: crossOffset, adoption: threshold }]);
+      }
+    }
+    return points.slice();
+  }
+
   function buildSmoothPath(points) {
     if (!points.length) return "";
     const coords = points.map((p) => ({
@@ -104,24 +121,8 @@ const AdoptionChart = (() => {
       );
     });
 
-    // Libellé seuil 50 %
-    const threshY = scaleY(dataRef.threshold_percent);
-    gridGroup.appendChild(
-      el(
-        "text",
-        {
-          x: VIEWBOX_W - MARGIN.right - 6,
-          y: threshY - 8,
-          "text-anchor": "end",
-          fill: "#B8431A",
-          "font-family": "Oswald, sans-serif",
-          "font-size": "14",
-          "font-weight": "700",
-          "letter-spacing": "0.05em"
-        },
-        "SEUIL 50 % D'ADOPTION"
-      )
-    );
+    // Libellé du seuil porté par le tick d'axe « 50 % » (orange) : un libellé
+    // supplémentaire dans la zone serait recouvert par les badges de fin de courbe.
 
     // Grille verticale (années)
     for (let yr = 0; yr <= dataRef.max_years; yr += 10) {
@@ -200,7 +201,8 @@ const AdoptionChart = (() => {
     const badgesLayer = el("g", { class: "chart-badges" });
 
     dataRef.technologies.forEach((tech) => {
-      const pathD = buildSmoothPath(tech.points);
+      const pts = getCrossedPoints(tech.points, dataRef.threshold_percent);
+      const pathD = buildSmoothPath(pts);
       const pathNode = el("path", {
         d: pathD,
         fill: "none",
@@ -214,7 +216,7 @@ const AdoptionChart = (() => {
       const totalLen = pathNode.getTotalLength();
       pathNode.setAttribute("stroke-dasharray", totalLen);
       pathNode.setAttribute("stroke-dashoffset", totalLen);
-      curveElements.push({ node: pathNode, totalLen, tech });
+      curveElements.push({ node: pathNode, totalLen, tech, endPoint: pts[pts.length - 1] });
 
       const badgeGroup = el("g", { opacity: "0" });
       badgesLayer.appendChild(badgeGroup);
@@ -278,7 +280,7 @@ const AdoptionChart = (() => {
     }
 
     const tech = item.tech;
-    const lastPt = tech.points[tech.points.length - 1];
+    const lastPt = item.endPoint || tech.points[tech.points.length - 1];
     const ptX = scaleX(lastPt.year_offset);
     const ptY = scaleY(lastPt.adoption);
 

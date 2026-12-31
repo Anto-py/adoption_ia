@@ -1,6 +1,7 @@
 // Données européennes sourcées et datées pour adoption_IA
-// Chaque courbe démarre à son lancement commercial (year_offset = 0)
-// et suit sa diffusion jusqu'au seuil de 50 % (ou au dernier point Eurostat 2026 pour l'IA générative).
+// Chaque courbe démarre à son lancement commercial (year_offset = 0).
+// L'affichage tronque chaque courbe au franchissement exact du seuil de 50 %
+// (interpolation linéaire) ; l'IA générative, sous le seuil, est tracée intégralement.
 
 const ADOPTION_DATA = {
   threshold_percent: 50,
@@ -68,11 +69,11 @@ const ADOPTION_DATA = {
       id: "smartphone",
       name: "Smartphone",
       launch_year: 2007,
-      years_to_50: 6,
+      years_to_50: 5,
       reached_50: true,
-      latest_years: 6,
-      latest_percent: 55,
-      badge_label: "6 ans",
+      latest_years: 5,
+      latest_percent: 50,
+      badge_label: "5 ans",
       color: "#B8431A",
       stroke_width: 3.5,
       points: [
