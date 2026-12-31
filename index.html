@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vitesse d'adoption des technologies en Europe</title>
+  <meta name="description" content="Infographie animée comparant le temps nécessaire pour atteindre 50 % d'adoption en Europe : voiture, ordinateur, réseaux sociaux, smartphone et IA générative.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page-frame retro-surface">
+    <!-- Ornements Art Nouveau (variante entrelac géométrique) -->
+    <svg class="corner-flourish top-left" aria-hidden="true" width="44" height="44" viewBox="0 0 50 50" fill="currentColor">
+      <path d="M5 5 Q15 5, 15 15 Q15 25, 5 25 M5 5 Q5 15, 15 15 Q25 15, 25 5" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="8" cy="8" r="3"/>
+      <path d="M20 3 Q30 8, 25 20 Q35 15, 45 8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="25" cy="20" r="2"/>
+    </svg>
+    <svg class="corner-flourish top-right" aria-hidden="true" width="44" height="44" viewBox="0 0 50 50" fill="currentColor">
+      <path d="M5 5 Q15 5, 15 15 Q15 25, 5 25 M5 5 Q5 15, 15 15 Q25 15, 25 5" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="8" cy="8" r="3"/>
+      <path d="M20 3 Q30 8, 25 20 Q35 15, 45 8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="25" cy="20" r="2"/>
+    </svg>
+    <svg class="corner-flourish bottom-left" aria-hidden="true" width="44" height="44" viewBox="0 0 50 50" fill="currentColor">
+      <path d="M5 5 Q15 5, 15 15 Q15 25, 5 25 M5 5 Q5 15, 15 15 Q25 15, 25 5" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="8" cy="8" r="3"/>
+      <path d="M20 3 Q30 8, 25 20 Q35 15, 45 8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="25" cy="20" r="2"/>
+    </svg>
+    <svg class="corner-flourish bottom-right" aria-hidden="true" width="44" height="44" viewBox="0 0 50 50" fill="currentColor">
+      <path d="M5 5 Q15 5, 15 15 Q15 25, 5 25 M5 5 Q5 15, 15 15 Q25 15, 25 5" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="8" cy="8" r="3"/>
+      <path d="M20 3 Q30 8, 25 20 Q35 15, 45 8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="25" cy="20" r="2"/>
+    </svg>
+
+    <header class="app-header">
+      <div class="header-titles">
+        <h1>Vitesse d'adoption des technologies</h1>
+        <p class="subtitle">Combien d'années après le lancement pour atteindre 50 % de diffusion en Europe ?</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-sources" class="retro-btn-texte" aria-haspopup="dialog" aria-controls="sources-modal">
+          Sources
+        </button>
+        <button type="button" id="btn-share" class="retro-btn-texte" aria-haspopup="dialog" aria-controls="share-modal">
+          Partager / Intégrer
+        </button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div id="data-error" class="feedback-error" hidden>
+        Impossible de charger les données d'adoption. Vérifiez que le fichier <code>js/data.js</code> est présent et valide.
+      </div>
+
+      <div class="stage-status">
+        <div id="live-counter" class="live-counter" aria-live="polite">
+          <span class="counter-tech">Prêt à comparer cinq technologies</span>
+          <span class="counter-value"></span>
+        </div>
+        <div id="step-indicator" class="step-indicator" aria-live="polite">
+          Étape 0 / 6
+        </div>
+      </div>
+
+      <div id="chart-wrapper" class="chart-wrapper retro-surface">
+        <svg id="adoption-chart" role="img" aria-label="Graphique comparant les courbes d'adoption en Europe de la voiture, de l'ordinateur personnel, des réseaux sociaux, du smartphone et de l'IA générative jusqu'au seuil de 50 %."></svg>
+
+        <section id="recap-panel" class="recap-panel retro-card retro-surface" hidden aria-labelledby="recap-title">
+          <div class="recap-header">
+            <h2 id="recap-title">Bilan comparatif en Europe</h2>
+            <p class="recap-note">Temps écoulé depuis le lancement commercial jusqu'au seuil de 50 % (ou dernier relevé Eurostat 2026).</p>
+          </div>
+          <div class="recap-table-wrap">
+            <table class="recap-table">
+              <thead>
+                <tr>
+                  <th scope="col">Technologie</th>
+                  <th scope="col">Lancement</th>
+                  <th scope="col">Diffusion</th>
+                </tr>
+              </thead>
+              <tbody id="recap-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <nav class="controls-bar" aria-label="Pilotage de l'infographie">
+        <div class="controls-main">
+          <button type="button" id="btn-prev" class="retro-btn retro-btn-secondaire" disabled>
+            ← Précédent
+          </button>
+          <button type="button" id="btn-play-pause" class="retro-btn">
+            Démarrer
+          </button>
+          <button type="button" id="btn-next" class="retro-btn retro-btn-secondaire">
+            Suivant →
+          </button>
+          <button type="button" id="btn-reset" class="retro-btn-texte">
+            Rejouer (R)
+          </button>
+        </div>
+        <p class="keyboard-hint" aria-hidden="true">
+          Clavier : ← / → ou PageUp / PageDown pour les étapes · Espace pour lecture/pause · R pour rejouer
+        </p>
+      </nav>
+    </main>
+
+    <footer class="retro-footer">
+      <p class="retro-footer-ornament" aria-hidden="true">❧</p>
+      <p class="retro-footer-credit">
+        Made by <a href="https://antoninbareau.eu" target="_blank" rel="noopener noreferrer" class="retro-footer-link">Antonin Bareau</a> avec l’aide essentielle d’un ou plusieurs LLM
+      </p>
+      <p class="retro-footer-licence">
+        <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer" class="retro-footer-link">Licence Creative Commons : CC-BY-NC-SA</a>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Panneau Sources -->
+  <div id="sources-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="sources-title">
+    <div class="modal-card retro-card retro-surface">
+      <div class="modal-header">
+        <h2 id="sources-title">Sources et méthodologie</h2>
+        <button type="button" class="retro-btn-texte modal-close" data-close-modal="sources-modal" aria-label="Fermer le panneau des sources">
+          Fermer (Échap)
+        </button>
+      </div>
+      <p id="sources-unit-note" class="modal-intro"></p>
+      <ul id="sources-list" class="sources-list"></ul>
+    </div>
+  </div>
+
+  <!-- Panneau Partager / Intégrer -->
+  <div id="share-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="share-title">
+    <div class="modal-card retro-card retro-surface">
+      <div class="modal-header">
+        <h2 id="share-title">Partager ou intégrer</h2>
+        <button type="button" class="retro-btn-texte modal-close" data-close-modal="share-modal" aria-label="Fermer le panneau de partage">
+          Fermer (Échap)
+        </button>
+      </div>
+      <p class="modal-intro">
+        Réutilisez cette infographie dans vos présentations (Genially, Slides, page web) via le lien direct ou le code d'intégration épuré.
+      </p>
+      <div class="share-actions">
+        <div class="share-row">
+          <button type="button" id="btn-copy-link" class="retro-btn">
+            Copier le lien direct
+          </button>
+          <span id="copy-link-feedback" class="copy-feedback" aria-live="polite"></span>
+        </div>
+        <div class="share-row">
+          <button type="button" id="btn-copy-embed" class="retro-btn retro-btn-secondaire">
+            Copier le code iframe
+          </button>
+          <span id="copy-embed-feedback" class="copy-feedback" aria-live="polite"></span>
+        </div>
+      </div>
+      <div id="clipboard-fallback" class="clipboard-fallback" hidden>
+        <label for="clipboard-fallback-input">Copie manuelle (Ctrl+C / Cmd+C) :</label>
+        <input id="clipboard-fallback-input" type="text" readonly>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
